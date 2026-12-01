@@ -48,13 +48,18 @@ function isPrivateAddress(address: string): boolean {
   const normalized = address.toLowerCase().replace(/^::ffff:/, '');
   if (net.isIPv4(normalized)) {
     const [first, second] = normalized.split('.').map(Number);
-    return first === 0 || first === 10 || first === 127 || first >= 224 ||
+    return (
+      first === 0 ||
+      first === 10 ||
+      first === 127 ||
+      first >= 224 ||
       (first === 169 && second === 254) ||
       (first === 172 && second >= 16 && second <= 31) ||
       (first === 100 && second >= 64 && second <= 127) ||
       (first === 192 && (second === 0 || second === 168)) ||
       (first === 198 && (second === 18 || second === 19 || second === 51)) ||
-      (first === 203 && second === 0);
+      (first === 203 && second === 0)
+    );
   }
   if (net.isIPv6(normalized)) {
     return !/^[23]/.test(normalized) || normalized.startsWith('2001:db8:');
@@ -63,12 +68,19 @@ function isPrivateAddress(address: string): boolean {
 }
 
 async function resolvePublicAddresses(url: URL): Promise<string[]> {
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.username ||
+    url.password
+  ) {
     throw new RequestError('Only public HTTP and HTTPS URLs are supported.', 400);
   }
   const hostname = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  if (hostname === 'localhost' || hostname.endsWith('.localhost') ||
-    hostname === 'metadata.google.internal') {
+  if (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname === 'metadata.google.internal'
+  ) {
     throw new RequestError('Local and cloud metadata addresses are not allowed.', 400);
   }
 
@@ -76,7 +88,9 @@ async function resolvePublicAddresses(url: URL): Promise<string[]> {
   try {
     addresses = net.isIP(hostname)
       ? [hostname]
-      : (await dns.lookup(hostname, { all: true })).map(entry => entry.address);
+      : (await dns.lookup(hostname, { all: true })).map(
+          entry => entry.address
+        );
   } catch {
     throw new RequestError('The website hostname could not be resolved.', 400);
   }
@@ -120,7 +134,9 @@ function requestPublicPage(url: URL, address: string): Promise<DirectResponse> {
         'Accept-Encoding': 'identity',
       },
       signal: AbortSignal.timeout(DIRECT_FETCH_TIMEOUT_MS),
-      servername: url.protocol === 'https:' && !net.isIP(url.hostname.replace(/^\[|\]$/g, ''))
+      servername:
+        url.protocol === 'https:' &&
+        !net.isIP(url.hostname.replace(/^\[|\]$/g, ''))
         ? url.hostname
         : undefined,
     }, response => {
@@ -148,13 +164,15 @@ function requestPublicPage(url: URL, address: string): Promise<DirectResponse> {
         }
         chunks.push(chunk);
       });
-      response.on('end', () => resolve({
-        status,
-        location,
-        contentType: response.headers['content-type'] || '',
-        contentEncoding: response.headers['content-encoding'] || 'identity',
-        body: Buffer.concat(chunks),
-      }));
+      response.on('end', () =>
+        resolve({
+          status,
+          location,
+          contentType: response.headers['content-type'] || '',
+          contentEncoding: response.headers['content-encoding'] || 'identity',
+          body: Buffer.concat(chunks),
+        })
+      );
       response.on('error', reject);
     });
     request.on('error', reject);
@@ -171,16 +189,21 @@ async function fetchPublicHtml(initialUrl: URL): Promise<string> {
       response = await requestPublicPage(target, addresses[0]);
     } catch (error) {
       if (error instanceof RequestError) throw error;
-      const timedOut = error instanceof Error &&
+      const timedOut =
+        error instanceof Error &&
         (error.name === 'TimeoutError' || /timed out/i.test(error.message));
       throw new RequestError(
-        timedOut ? 'The website took too long to respond.' : 'The website could not be reached.',
+        timedOut
+          ? 'The website took too long to respond.'
+          : 'The website could not be reached.',
         timedOut ? 504 : 502
       );
     }
 
     if ([301, 302, 303, 307, 308].includes(response.status)) {
-      if (!response.location) throw new RequestError('The website returned an invalid redirect.', 502);
+      if (!response.location) {
+        throw new RequestError('The website returned an invalid redirect.', 502);
+      }
       if (redirectCount === MAX_REDIRECTS) {
         throw new RequestError('The website redirected too many times.', 502);
       }
@@ -194,7 +217,10 @@ async function fetchPublicHtml(initialUrl: URL): Promise<string> {
     if (response.status < 200 || response.status >= 300) {
       throw new RequestError(`The website returned an error (${response.status}).`, 502);
     }
-    if (response.contentType && !/text\/html|application\/xhtml\+xml/i.test(response.contentType)) {
+    if (
+      response.contentType &&
+      !/text\/html|application\/xhtml\+xml/i.test(response.contentType)
+    ) {
       throw new RequestError('The URL did not return an HTML page.', 415);
     }
 
@@ -203,11 +229,17 @@ async function fetchPublicHtml(initialUrl: URL): Promise<string> {
       const html = encoding === 'identity'
         ? response.body
         : encoding === 'gzip'
-          ? gunzipSync(response.body, { maxOutputLength: MAX_HTML_BYTES + 1 })
+          ? gunzipSync(response.body, {
+              maxOutputLength: MAX_HTML_BYTES + 1,
+            })
           : encoding === 'deflate'
-            ? inflateSync(response.body, { maxOutputLength: MAX_HTML_BYTES + 1 })
+            ? inflateSync(response.body, {
+                maxOutputLength: MAX_HTML_BYTES + 1,
+              })
             : encoding === 'br'
-              ? brotliDecompressSync(response.body, { maxOutputLength: MAX_HTML_BYTES + 1 })
+              ? brotliDecompressSync(response.body, {
+                  maxOutputLength: MAX_HTML_BYTES + 1,
+                })
               : null;
       if (!html) throw new RequestError('The website used an unsupported compression format.', 502);
       if (html.length > MAX_HTML_BYTES) {
@@ -270,8 +302,13 @@ function extractHtml(responseBody: string, contentType: string): string {
   const data = result.data && typeof result.data === 'object'
     ? result.data as Record<string, unknown>
     : undefined;
-  const html = [result.html, result.body, result.data, data?.html, data?.body]
-    .find(value => typeof value === 'string');
+  const html = [
+    result.html,
+    result.body,
+    result.data,
+    data?.html,
+    data?.body,
+  ].find(value => typeof value === 'string');
   if (typeof html !== 'string' || !html.trim()) {
     throw new RequestError('ScrapingDog returned no HTML.', 502);
   }
@@ -294,7 +331,9 @@ app.post('/api/extract', async (req: Request, res: Response) => {
   }
 
   try {
-    const normalized = /^https?:\/\//i.test(input.trim()) ? input.trim() : `https://${input.trim()}`;
+    const normalized = /^https?:\/\//i.test(input.trim())
+      ? input.trim()
+      : `https://${input.trim()}`;
     const target = await validatePublicUrl(normalized);
     const apiKey = process.env.SCRAPINGDOG_API_KEY?.trim();
     if (!apiKey) {
@@ -317,10 +356,13 @@ app.post('/api/extract', async (req: Request, res: Response) => {
       console.error('ScrapingDog API request failed.', {
         errorType: error instanceof Error ? error.name : 'UnknownError',
       });
-      const timedOut = error instanceof Error &&
+      const timedOut =
+        error instanceof Error &&
         (error.name === 'TimeoutError' || /timed out/i.test(error.message));
       return res.status(timedOut ? 504 : 502).json({
-        error: timedOut ? 'ScrapingDog took too long to respond.' : 'ScrapingDog could not be reached.',
+        error: timedOut
+          ? 'ScrapingDog took too long to respond.'
+          : 'ScrapingDog could not be reached.',
       });
     }
 

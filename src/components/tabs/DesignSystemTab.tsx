@@ -7,7 +7,10 @@ interface DesignSystemTabProps {
 }
 
 function createFilename(name: string): string {
-  const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const safeName = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
   return `${safeName || 'website'}.html`;
 }
 
@@ -78,7 +81,9 @@ export const DesignSystemTab: React.FC<DesignSystemTabProps> = ({ site }) => {
         </div>
 
         {copyError && (
-          <p role="alert" className="px-3 pt-3 text-xs text-rose-300">{copyError}</p>
+          <p role="alert" className="px-3 pt-3 text-xs text-rose-300">
+            {copyError}
+          </p>
         )}
         <pre className="max-h-[calc(100vh-250px)] min-h-64 overflow-auto p-4 text-[11px] leading-5 text-neutral-300 font-mono whitespace-pre-wrap break-words">
           {site.html || '<!-- Extract a website to view its HTML source. -->'}

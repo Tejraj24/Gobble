@@ -9,20 +9,29 @@ function createPreviewDocument(html: string, url: string): string {
   if (!html) return '';
 
   const preview = new DOMParser().parseFromString(html, 'text/html');
-  preview.querySelectorAll('base, script, iframe, object, embed').forEach(element => element.remove());
+  preview
+    .querySelectorAll('base, script, iframe, object, embed')
+    .forEach(element => element.remove());
   preview.querySelectorAll('meta[http-equiv]').forEach(element => {
     const directive = element.getAttribute('http-equiv')?.toLowerCase();
-    if (directive === 'refresh' || directive === 'content-security-policy' ||
-      directive === 'content-security-policy-report-only') {
+    if (
+      directive === 'refresh' ||
+      directive === 'content-security-policy' ||
+      directive === 'content-security-policy-report-only'
+    ) {
       element.remove();
     }
   });
 
   for (const element of preview.querySelectorAll('*')) {
     for (const attribute of [...element.attributes]) {
-      if (/^on/i.test(attribute.name) ||
-        (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(attribute.name.toLowerCase()) &&
-          /^\s*javascript:/i.test(attribute.value))) {
+      if (
+        /^on/i.test(attribute.name) ||
+        (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(
+          attribute.name.toLowerCase()
+        ) &&
+          /^\s*javascript:/i.test(attribute.value))
+      ) {
         element.removeAttribute(attribute.name);
       }
     }
