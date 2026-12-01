@@ -31,7 +31,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({ url, onExtractUrl, isLoadi
         </div>
         <div className="hidden sm:flex flex-col">
           <span className="font-bold text-sm tracking-tight text-white">Gobble</span>
-          <span className="text-[10px] text-slate-300 leading-tight">Extract and preview HTML</span>
+          <span className="text-[10px] text-slate-300 leading-tight">
+            Extract and preview HTML
+          </span>
         </div>
       </div>
 
@@ -51,7 +53,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({ url, onExtractUrl, isLoadi
             disabled={isLoading || !urlInput.trim()}
             className="extract-button absolute right-1 h-8 px-3 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
           >
-            {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+            {isLoading ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : (
+              <Sparkles className="w-3 h-3" />
+            )}
             <span>{isLoading ? 'Scraping...' : 'Get HTML'}</span>
           </button>
         </div>

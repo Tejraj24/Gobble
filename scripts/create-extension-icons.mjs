@@ -10,7 +10,9 @@ function crc32(buffer) {
   let crc = 0xffffffff;
   for (const byte of buffer) {
     crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
   }
   return (crc ^ 0xffffffff) >>> 0;
 }
@@ -31,7 +33,9 @@ function makePng(size) {
     pixels[row] = 0;
     for (let x = 0; x < size; x += 1) {
       const offset = row + 4 + x * 4;
-      const inMark = Math.abs(x - size / 2) < size * 0.3 && Math.abs(y - size / 2) < size * 0.3;
+      const inMark =
+        Math.abs(x - size / 2) < size * 0.3 &&
+        Math.abs(y - size / 2) < size * 0.3;
       pixels[offset] = inMark ? 240 : 17;
       pixels[offset + 1] = inMark ? 122 : 24;
       pixels[offset + 2] = inMark ? 92 : 39;

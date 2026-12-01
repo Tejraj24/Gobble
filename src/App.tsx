@@ -44,7 +44,11 @@ export default function App() {
       showToast('Enter a valid website URL.');
       return;
     }
-    if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) {
+    if (
+      !['http:', 'https:'].includes(target.protocol) ||
+      target.username ||
+      target.password
+    ) {
       showToast('Enter a public HTTP or HTTPS URL without sign-in credentials.');
       return;
     }
@@ -65,10 +69,13 @@ export default function App() {
       });
       const payload: unknown = await response.json();
       if (!response.ok) {
-        const message = payload && typeof payload === 'object' &&
-          'error' in payload && typeof payload.error === 'string'
-          ? payload.error
-          : `Scraping request failed (${response.status}).`;
+        const message =
+          payload &&
+          typeof payload === 'object' &&
+          'error' in payload &&
+          typeof payload.error === 'string'
+            ? payload.error
+            : `Scraping request failed (${response.status}).`;
         throw new Error(message);
       }
       if (!isScrapeResponse(payload)) {
