@@ -1,7 +1,7 @@
 # Gobble
 
 Gobble retrieves a public website's HTML, shows a static, sandboxed preview, and
-lets you copy or download the returned HTML from the Design System panel.
+provides HTML export plus an HTML-informed system design prompt.
 
 ## Configure
 
@@ -15,6 +15,22 @@ For deployments using ScrapingDog, configure `SCRAPINGDOG_API_KEY` as a secret
 environment variable in the hosting provider. `render.yaml` prompts for it during
 service setup.
 
+The workspace's **System design** tab builds a local architecture snapshot and a
+copy-ready coding-agent prompt from the extracted page structure. To enable the
+**Generate with Gemini** action, add `GEMINI_API_KEY` to `.env` for local work or
+set it as a secret environment variable in your hosting provider. The Render
+Blueprint includes this optional secret; set it in the Render dashboard if it was
+left blank during setup. The key is used only by the server and is never sent to
+the browser.
+
+## Deploy to Render
+
+Push this repository to GitHub, then create a new **Blueprint** in Render and
+select the repository. Render will use `render.yaml` to install dependencies,
+build the app, and start the production server. Add `GEMINI_API_KEY` in the
+service's Environment settings to enable Gemini; add `SCRAPINGDOG_API_KEY` only
+if you want extraction routed through ScrapingDog.
+
 ## Run locally
 
 Prerequisite: Node.js 18 or newer.
@@ -27,6 +43,10 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000). Enter a public website URL and
 select **Get HTML**. The server fetches the page directly unless ScrapingDog is
 configured.
+
+If the development server reports that its HMR WebSocket port is already in use,
+stop any other Gobble/Vite dev server. You can also disable hot reload for this
+run in PowerShell with `$env:DISABLE_HMR='true'; npm.cmd run dev`.
 
 ## Build and run
 

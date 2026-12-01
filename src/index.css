@@ -122,6 +122,173 @@ pre,
   border-radius: 0.45rem;
 }
 
+.workspace-tab-button[aria-selected='true'] {
+  color: var(--workspace-ink);
+}
+
+.system-design-icon {
+  color: var(--workspace-coral);
+}
+
+.system-design-overview,
+.system-design-prompt {
+  overflow: hidden;
+  border: 2px solid var(--workspace-ink);
+  border-radius: 0.85rem;
+  background: var(--workspace-paper);
+  box-shadow: 4px 4px 0 rgba(23, 32, 38, 0.14);
+}
+
+.system-design-overview {
+  padding: 1rem;
+}
+
+.system-design-badge {
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--workspace-ink);
+  border-radius: 999px;
+  background: #eaf6f1;
+  color: var(--workspace-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+}
+
+.system-design-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.system-design-step-number {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--workspace-ink);
+  border-radius: 50%;
+  background: var(--workspace-coral);
+  color: var(--workspace-ink);
+  font-size: 0.625rem;
+  font-weight: 800;
+}
+
+.system-design-step-connector {
+  width: 2px;
+  flex: 1;
+  margin-block: 0.25rem;
+  background: var(--workspace-coral);
+}
+
+.system-design-layer {
+  min-width: 0;
+  flex: 1;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--workspace-ink);
+  border-left: 5px solid var(--workspace-coral);
+  border-radius: 0.6rem;
+  background: #eaf6f1;
+  box-shadow: 2px 2px 0 rgba(23, 32, 38, 0.12);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.system-design-layer:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 rgba(23, 32, 38, 0.2);
+}
+
+.system-design-note {
+  margin-top: 0.85rem;
+  color: var(--workspace-muted);
+  font-size: 0.625rem;
+  line-height: 1rem;
+}
+
+.system-design-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-bottom: 2px solid var(--workspace-ink);
+  background: #eaf6f1;
+}
+
+.system-design-toolbar > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.system-design-gemini-button,
+.system-design-copy-button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.4rem 0.65rem;
+  border: 2px solid var(--workspace-ink);
+  border-radius: 0.5rem;
+  color: var(--workspace-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.system-design-gemini-button {
+  background: var(--workspace-coral);
+  box-shadow: 3px 3px 0 var(--workspace-ink);
+}
+
+.system-design-copy-button {
+  background: var(--workspace-paper);
+  box-shadow: 3px 3px 0 var(--workspace-ink);
+}
+
+.system-design-gemini-button:hover:not(:disabled),
+.system-design-copy-button:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--workspace-ink);
+  background: #ffe48a;
+}
+
+.system-design-gemini-button:disabled,
+.system-design-copy-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.system-design-gemini-button:focus-visible,
+.system-design-copy-button:focus-visible,
+.workspace-tab-button:focus-visible {
+  outline: 3px solid var(--workspace-coral);
+  outline-offset: 3px;
+}
+
+.system-design-feedback {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(23, 32, 38, 0.18);
+  background: #fff3c4;
+  color: var(--workspace-ink);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.system-design-prompt-text {
+  max-height: 36rem;
+  min-height: 16rem;
+  overflow: auto;
+  padding: 0.9rem;
+  background: var(--workspace-paper);
+  color: var(--workspace-ink);
+  font-size: 0.6875rem;
+  line-height: 1.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 760px) {
   .app-header {
     padding-inline: 0.75rem;
@@ -143,5 +310,9 @@ pre,
     border-left: 0;
     border-top: 3px solid var(--workspace-ink);
     box-shadow: 0 -8px 0 rgba(23, 32, 38, 0.12);
+  }
+
+  .system-design-toolbar {
+    align-items: flex-start;
   }
 }
