@@ -10,3 +10,5 @@ services:
         value: "20"
       - key: SCRAPINGDOG_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
